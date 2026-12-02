@@ -1,0 +1,3 @@
+model,architecture,head_type,epochs_completed,best_epoch,parameters,file_size_mb,training_duration_min,val_precision,val_recall,val_map50,val_map50_95,val_latency_ms,test_precision,test_recall,test_map50,test_map50_95,test_latency_ms,test_fps,image_level_threshold,image_accuracy,image_sensitivity,image_specificity,image_f1,false_negatives_missed,false_positives_alarms
+YOLO11n,YOLO11,Decoupled Head + DFL + NMS,50,48,2591898,5.21,246.3,0.916882,0.862708,0.934607,0.536978,3.92,0.909092,0.855469,0.930296,0.54043,3.72,268.8,0.23,0.953763,0.966052,0.929204,0.965339,46,48
+YOLO26n,YOLO26,End-to-End Dual Head (NMS-free),50,42,2504190,5.41,247.33,0.920879,0.85286,0.931955,0.544602,3.86,0.925806,0.856027,0.932511,0.539866,3.65,274.0,0.16,0.943433,0.972694,0.884956,0.958197,37,78

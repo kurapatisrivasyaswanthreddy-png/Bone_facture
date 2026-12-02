@@ -1,0 +1,32 @@
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Logs and intermediate Ultralytics run artifacts
+logs/
+runs/
+
+# Environment & OS files
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+
+# Large dataset files (31 GB FracAtlas dataset) - keep data.yaml config only
+data/*
+!data/prepared/
+data/prepared/*
+!data/prepared/fracatlas_yolo/
+data/prepared/fracatlas_yolo/*
+!data/prepared/fracatlas_yolo/data.yaml
+
+# Large archive
+folder_structure.zip
+
+# Unrelated local subfolder
+careeriq/

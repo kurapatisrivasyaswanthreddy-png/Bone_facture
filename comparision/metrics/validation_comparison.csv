@@ -1,0 +1,3 @@
+model,split,precision,recall,map50,map50_95,latency_ms,threshold,img_accuracy,img_sensitivity,img_specificity,img_f1
+YOLO11n,val,0.916882,0.862708,0.934607,0.536978,3.92,0.23,0.952768,0.96679,0.924723,0.964654
+YOLO26n,val,0.920879,0.85286,0.931955,0.544602,3.86,0.16,0.946125,0.97048,0.897417,0.960029
