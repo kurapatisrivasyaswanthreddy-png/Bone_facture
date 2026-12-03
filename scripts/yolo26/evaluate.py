@@ -88,7 +88,11 @@ def compute_image_level(weights_path='yolov26n results/weights/best.pt',
     def scan_split(split_name):
         img_dir = os.path.join(data_base, 'images', split_name)
         lbl_dir = os.path.join(data_base, 'labels', split_name)
-        imgs = glob.glob(os.path.join(img_dir, '*.png'))
+        imgs = [
+            os.path.join(img_dir, f)
+            for f in sorted(os.listdir(img_dir))
+            if f.lower().endswith(('.png', '.jpg', '.jpeg'))
+        ]
         y_true, max_confs = [], []
         for p in imgs:
             fname = os.path.basename(p)
