@@ -16,6 +16,8 @@ import numpy as np
 import torch
 from ultralytics import YOLO
 
+from scripts.utils import calibrate_optimal_threshold, compute_binary_classification_metrics
+
 def setup_logger():
     logging.basicConfig(
         level=logging.INFO,
@@ -105,46 +107,12 @@ def compute_image_level(weights_path='yolov11 results/weights/best.pt',
         return np.array(y_true), np.array(max_confs)
 
     y_val, c_val = scan_split('val')
-    thresholds = np.linspace(0.05, 0.90, 86)
-    best_tau, best_f1, best_val = 0.23, -1.0, {}
-
-    for t in thresholds:
-        preds = (c_val >= t).astype(int)
-        tp = int(np.sum((preds == 1) & (y_val == 1)))
-        fp = int(np.sum((preds == 1) & (y_val == 0)))
-        tn = int(np.sum((preds == 0) & (y_val == 0)))
-        fn = int(np.sum((preds == 0) & (y_val == 1)))
-        prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-        rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-        f1 = (2 * prec * rec) / (prec + rec) if (prec + rec) > 0 else 0.0
-        if f1 > best_f1:
-            best_f1, best_tau = f1, float(t)
-            spec = tn / (tn + fp) if (tn + fp) > 0 else 0.0
-            best_val = {
-                'split': 'val', 'threshold': round(best_tau, 4),
-                'accuracy': (tp + tn) / len(y_val), 'precision': prec, 'recall': rec,
-                'specificity': spec, 'f1_score': f1, 'tp': tp, 'fp': fp, 'tn': tn, 'fn': fn, 'total': len(y_val)
-            }
-
-    logger.info(f"YOLO11n Optimal Threshold Calibrated: tau* = {best_tau:.3f} (Val F1: {best_f1:.4f})")
+    best_tau, best_val = calibrate_optimal_threshold(y_val, c_val)
+    logger.info(f"YOLO11n Optimal Threshold Calibrated: tau* = {best_tau:.3f} (Val F1: {best_val['f1_score']:.4f})")
 
     # Evaluate on test
     y_test, c_test = scan_split('test')
-    preds_test = (c_test >= best_tau).astype(int)
-    tp = int(np.sum((preds_test == 1) & (y_test == 1)))
-    fp = int(np.sum((preds_test == 1) & (y_test == 0)))
-    tn = int(np.sum((preds_test == 0) & (y_test == 0)))
-    fn = int(np.sum((preds_test == 0) & (y_test == 1)))
-    prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-    rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    f1 = (2 * prec * rec) / (prec + rec) if (prec + rec) > 0 else 0.0
-    spec = tn / (tn + fp) if (tn + fp) > 0 else 0.0
-
-    best_test = {
-        'split': 'test', 'threshold': round(best_tau, 4),
-        'accuracy': (tp + tn) / len(y_test), 'precision': prec, 'recall': rec,
-        'specificity': spec, 'f1_score': f1, 'tp': tp, 'fp': fp, 'tn': tn, 'fn': fn, 'total': len(y_test)
-    }
+    best_test = compute_binary_classification_metrics(y_test, c_test, best_tau, split_name='test')
 
     os.makedirs(output_dir, exist_ok=True)
     ilm_path = os.path.join(output_dir, 'image_level_metrics.csv')

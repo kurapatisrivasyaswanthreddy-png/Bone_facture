@@ -32,6 +32,8 @@ from PIL import Image
 import torch
 from ultralytics import YOLO
 
+from scripts.utils import check_overfitting_from_rows, load_results_csv
+
 # ---------------------------------------------------------
 # Logging Configuration
 # ---------------------------------------------------------
@@ -75,54 +77,11 @@ def inspect_environment(logger=None):
 # ---------------------------------------------------------
 # CSV Results Parser & Overfitting Diagnostics
 # ---------------------------------------------------------
-def load_results_csv(csv_path):
-    if not os.path.exists(csv_path):
-        raise FileNotFoundError(f"Results CSV not found: {csv_path}")
-    with open(csv_path, 'r', encoding='utf-8') as f:
-        reader = csv.reader(f)
-        headers = [h.strip() for h in next(reader)]
-        rows = []
-        for r in reader:
-            if not r or not any(field.strip() for field in r):
-                continue
-            row_dict = {}
-            for h, val in zip(headers, r):
-                val_s = val.strip()
-                try:
-                    row_dict[h] = float(val_s)
-                except ValueError:
-                    row_dict[h] = val_s
-            rows.append(row_dict)
-    return headers, rows
-
 def check_overfitting(csv_path, min_consecutive=4, logger=None):
     if logger is None:
         logger = setup_logging()
-    headers, rows = load_results_csv(csv_path)
-    if len(rows) < 5:
-        logger.info("Fewer than 5 epochs completed; insufficient data for overfitting determination.")
-        return False, "Insufficient epochs"
-
-    val_box_losses = [r.get('val/box_loss', None) for r in rows if 'val/box_loss' in r]
-    val_map50 = [r.get('metrics/mAP50(B)', None) for r in rows if 'metrics/mAP50(B)' in r]
-    train_box_losses = [r.get('train/box_loss', None) for r in rows if 'train/box_loss' in r]
-
-    # Check for consecutive val loss increases while train loss decreases
-    overfitting_detected = False
-    consecutive_increases = 0
-    for i in range(1, len(val_box_losses)):
-        if (val_box_losses[i] > val_box_losses[i-1]) and (train_box_losses[i] < train_box_losses[i-1]):
-            consecutive_increases += 1
-            if consecutive_increases >= min_consecutive:
-                # Also check if mAP declined from peak
-                best_map_prior = max(val_map50[:i])
-                if val_map50[i] < best_map_prior * 0.98:
-                    overfitting_detected = True
-                    break
-        else:
-            consecutive_increases = 0
-
-    reason = f"Consecutive loss increase count: {consecutive_increases}. Overfitting: {overfitting_detected}"
+    _, rows = load_results_csv(csv_path)
+    overfitting_detected, reason = check_overfitting_from_rows(rows, min_consecutive=min_consecutive)
     logger.info(f"Overfitting Audit: {reason}")
     return overfitting_detected, reason
 

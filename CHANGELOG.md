@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - 2026-12-06
+### Added
+- Shared pure-Python/NumPy utility module `scripts/utils.py` (`load_results_csv`, `check_overfitting_from_rows`, `compute_binary_classification_metrics`, `calibrate_optimal_threshold`).
+- Unit test suite `tests/test_utils.py` covering CSV parsing, overfitting detection, threshold calibration, and binary classification metrics.
+
+### Changed
+- Refactored `full_pipeline.py`, `scripts/yolo11/evaluate.py`, and `scripts/yolo26/evaluate.py` to reuse `scripts/utils.py` and eliminate duplicated evaluation/calibration logic.
+
 ## [1.1.0] - 2026-12-04
 ### Added
 - Automated unit and repository integrity test suite in `tests/test_project.py` (syntax, `data.yaml` schema, benchmark CSV integrity, and model weight presence).

@@ -18,6 +18,7 @@ class TestProjectIntegrity(unittest.TestCase):
             os.path.join(REPO_ROOT, "scripts", "train_yolo11.py"),
             os.path.join(REPO_ROOT, "scripts", "train_yolo26.py"),
             os.path.join(REPO_ROOT, "scripts", "generate_plots.py"),
+            os.path.join(REPO_ROOT, "scripts", "utils.py"),
             os.path.join(REPO_ROOT, "scripts", "yolo11", "train.py"),
             os.path.join(REPO_ROOT, "scripts", "yolo11", "evaluate.py"),
             os.path.join(REPO_ROOT, "scripts", "yolo11", "visualize.py"),
