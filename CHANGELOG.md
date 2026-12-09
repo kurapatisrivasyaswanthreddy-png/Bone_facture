@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.0] - 2026-12-09
+### Added
+- Standalone single-image inference CLI `predict.py` supporting `yolo26n` and `yolo11n` with calibrated default thresholds (`tau*`), optional `--save-dir`, and `--json` output.
+- Unit tests for `predict.py` CLI/configuration helpers in `tests/test_predict.py`.
+- Updated `README.md` with `predict.py` usage instructions and research disclaimer.
+
 ## [1.2.0] - 2026-12-06
 ### Added
 - Shared pure-Python/NumPy utility module `scripts/utils.py` (`load_results_csv`, `check_overfitting_from_rows`, `compute_binary_classification_metrics`, `calibrate_optimal_threshold`).

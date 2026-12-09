@@ -15,6 +15,7 @@ class TestProjectIntegrity(unittest.TestCase):
     def test_python_files_compile(self):
         py_files = [
             os.path.join(REPO_ROOT, "full_pipeline.py"),
+            os.path.join(REPO_ROOT, "predict.py"),
             os.path.join(REPO_ROOT, "scripts", "train_yolo11.py"),
             os.path.join(REPO_ROOT, "scripts", "train_yolo26.py"),
             os.path.join(REPO_ROOT, "scripts", "generate_plots.py"),

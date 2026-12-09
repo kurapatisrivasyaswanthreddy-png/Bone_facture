@@ -101,6 +101,16 @@ python full_pipeline.py --eval-all
 python full_pipeline.py --compare
 ```
 
+### Single X-Ray Inference (`predict.py`)
+```bash
+# Run fracture detection with calibrated threshold (tau*=0.16 for YOLO26n, 0.23 for YOLO11n)
+python predict.py --image path/to/xray.png --model yolo26n
+
+# Save annotated output and print JSON
+python predict.py --image path/to/xray.png --model yolo11n --save-dir outputs --json
+```
+> **Research Disclaimer:** This software is an experimental research system and is **not** a clinically validated medical diagnostic device.
+
 ### Modular Scripts (`scripts/`)
 ```bash
 # Train models individually
