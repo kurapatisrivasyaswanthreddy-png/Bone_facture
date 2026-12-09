@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.0] - 2026-12-09
+### Added
+- `evaluate_threshold_sweep` in `scripts/utils.py` for sensitivity/specificity trade-off analysis across confidence thresholds, with unit tests in `tests/test_utils.py`.
+- Weekly research & development progress report in `reports/weekly-progress.md`.
+
 ## [1.3.0] - 2026-12-09
 ### Added
 - Standalone single-image inference CLI `predict.py` supporting `yolo26n` and `yolo11n` with calibrated default thresholds (`tau*`), optional `--save-dir`, and `--json` output.

@@ -114,6 +114,24 @@ def compute_binary_classification_metrics(
     }
 
 
+def evaluate_threshold_sweep(
+    y_true: np.ndarray,
+    confidences: np.ndarray,
+    thresholds: Sequence[float] = (),
+    split_name: str = "val",
+) -> List[Dict[str, Union[str, float, int]]]:
+    """Evaluate precision, sensitivity (recall), specificity, and F1 across thresholds."""
+    sweep_thresholds = (
+        list(thresholds) if len(thresholds) > 0 else np.linspace(0.05, 0.90, 86).tolist()
+    )
+    return [
+        compute_binary_classification_metrics(
+            y_true=y_true, confidences=confidences, threshold=float(t), split_name=split_name
+        )
+        for t in sweep_thresholds
+    ]
+
+
 def calibrate_optimal_threshold(
     y_true: np.ndarray,
     confidences: np.ndarray,
@@ -122,19 +140,9 @@ def calibrate_optimal_threshold(
     num: int = 86,
 ) -> Tuple[float, Dict[str, Union[str, float, int]]]:
     """Sweep thresholds on validation predictions and return (tau*, metrics) maximizing F1."""
-    thresholds = np.linspace(start, stop, num)
-    best_tau = float(start)
-    best_f1 = -1.0
-    best_metrics: Dict[str, Union[str, float, int]] = {}
-
-    for t in thresholds:
-        metrics = compute_binary_classification_metrics(
-            y_true=y_true, confidences=confidences, threshold=float(t), split_name="val"
-        )
-        f1 = float(metrics["f1_score"])
-        if f1 > best_f1:
-            best_f1 = f1
-            best_tau = float(t)
-            best_metrics = metrics
-
-    return best_tau, best_metrics
+    thresholds = np.linspace(start, stop, num).tolist()
+    sweep = evaluate_threshold_sweep(
+        y_true=y_true, confidences=confidences, thresholds=thresholds, split_name="val"
+    )
+    best_metrics = max(sweep, key=lambda m: float(m["f1_score"]))
+    return float(best_metrics["threshold"]), best_metrics

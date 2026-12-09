@@ -8,6 +8,7 @@ from scripts.utils import (
     calibrate_optimal_threshold,
     check_overfitting_from_rows,
     compute_binary_classification_metrics,
+    evaluate_threshold_sweep,
     load_results_csv,
 )
 
@@ -69,6 +70,14 @@ class TestUtils(unittest.TestCase):
     def test_compute_metrics_empty_raises(self):
         with self.assertRaises(ValueError):
             compute_binary_classification_metrics(np.array([]), np.array([]), 0.5, "test")
+
+    def test_evaluate_threshold_sweep_monotonic_sensitivity(self):
+        y_true = np.array([1, 1, 0, 0])
+        confs = np.array([0.8, 0.4, 0.3, 0.1])
+        sweep = evaluate_threshold_sweep(y_true, confs, thresholds=[0.1, 0.5, 0.9], split_name="test")
+        self.assertEqual(len(sweep), 3)
+        recalls = [m["recall"] for m in sweep]
+        self.assertEqual(recalls, [1.0, 0.5, 0.0])
 
 
 if __name__ == "__main__":
