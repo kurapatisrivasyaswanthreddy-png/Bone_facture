@@ -33,8 +33,8 @@ jobs:
 
       - name: Syntax check all Python files
         run: |
-          python -m py_compile full_pipeline.py scripts/*.py scripts/yolo11/*.py scripts/yolo26/*.py tests/*.py
+          python -m py_compile full_pipeline.py predict.py scripts/*.py scripts/yolo11/*.py scripts/yolo26/*.py tests/*.py
 
       - name: Run unit and integrity tests
         run: |
-          pytest -v tests/
+          python -m pytest -v tests/
