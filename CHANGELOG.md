@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+### Added
+- `pyproject.toml` pytest configuration that puts the repository root on the import path, so `pytest` and `python -m pytest` behave the same.
+- `requirements-ci.txt` with pinned lightweight test dependencies.
+- `tests/test_entry_points.py`, which starts every documented CLI script and fails on broken imports.
+
+### Fixed
+- `scripts/yolo11/evaluate.py` and `scripts/yolo26/evaluate.py` failed with `No module named 'scripts'` when run as documented in the README.
+- Raised the minimum `ultralytics` version to 8.4.0, the first release that supports YOLO26.
+
+### Changed
+- CI uses Node.js 24 versions of `actions/checkout` and `actions/setup-python`, read-only permissions, and a 10-minute limit.
+
 ## [1.4.0] - 2026-12-09
 ### Added
 - `evaluate_threshold_sweep` in `scripts/utils.py` for sensitivity/specificity trade-off analysis across confidence thresholds, with unit tests in `tests/test_utils.py`.

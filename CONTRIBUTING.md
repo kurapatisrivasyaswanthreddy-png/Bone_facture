@@ -16,8 +16,9 @@ Thank you for contributing! This is an academic and research-oriented ML benchma
    - Never fabricate or alter existing benchmark metrics.
 4. Run syntax checks and unit tests before committing:
    ```bash
-   python -m py_compile full_pipeline.py scripts/*.py scripts/yolo11/*.py scripts/yolo26/*.py tests/*.py
-   python -m unittest discover -s tests -v
+   pip install -r requirements-ci.txt
+   python -m py_compile full_pipeline.py predict.py scripts/*.py scripts/yolo11/*.py scripts/yolo26/*.py tests/*.py
+   python -m pytest -v
    ```
 5. Use conventional commit prefixes (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `ci:`, `chore:`).
 

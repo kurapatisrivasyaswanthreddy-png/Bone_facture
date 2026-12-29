@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+# Put the repository root on sys.path so tests can import predict.py and
+# scripts/ no matter how pytest is launched (`pytest` or `python -m pytest`).
+pythonpath = ["."]
+testpaths = ["tests"]
