@@ -1,0 +1,8 @@
+# Lightweight test dependencies (Python 3.11+). CPU-only and no dataset needed:
+# torch, ultralytics and opencv-python are deliberately left out.
+# For training or inference, install requirements.txt instead.
+matplotlib==3.11.2
+numpy==2.4.6
+pillow==13.0.0
+pytest==9.2.0
+pyyaml==6.0.5

@@ -16,6 +16,9 @@ import numpy as np
 import torch
 from ultralytics import YOLO
 
+# Make the repository root importable when this file is run directly
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
+
 from scripts.utils import calibrate_optimal_threshold, compute_binary_classification_metrics
 
 def setup_logger():
