@@ -11,6 +11,10 @@ from typing import Dict, List, Sequence, Tuple, Union
 
 import numpy as np
 
+# Lowest score kept when collecting predictions for threshold calibration. YOLO
+# drops everything under 0.25 by default, which would hide lower optimal thresholds.
+CALIBRATION_MIN_CONF = 0.01
+
 
 def load_results_csv(csv_path: str) -> Tuple[List[str], List[Dict[str, Union[float, str]]]]:
     """Load a YOLO results.csv file into (headers, row_dicts)."""

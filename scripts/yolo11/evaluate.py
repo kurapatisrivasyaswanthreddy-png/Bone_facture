@@ -19,7 +19,11 @@ from ultralytics import YOLO
 # Make the repository root importable when this file is run directly
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
-from scripts.utils import calibrate_optimal_threshold, compute_binary_classification_metrics
+from scripts.utils import (
+    CALIBRATION_MIN_CONF,
+    calibrate_optimal_threshold,
+    compute_binary_classification_metrics,
+)
 
 def setup_logger():
     logging.basicConfig(
@@ -104,7 +108,7 @@ def compute_image_level(weights_path='yolov11 results/weights/best.pt',
             lbl_p = os.path.join(lbl_dir, os.path.splitext(fname)[0] + '.txt')
             has_frac = 1 if (os.path.exists(lbl_p) and os.path.getsize(lbl_p) > 0) else 0
             y_true.append(has_frac)
-            res = model(p, imgsz=640, device=device, verbose=False)[0]
+            res = model(p, conf=CALIBRATION_MIN_CONF, imgsz=640, device=device, verbose=False)[0]
             top_c = float(res.boxes.conf.max().cpu().numpy()) if len(res.boxes) > 0 else 0.0
             max_confs.append(top_c)
         return np.array(y_true), np.array(max_confs)
