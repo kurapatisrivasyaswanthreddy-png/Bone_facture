@@ -93,12 +93,11 @@ def train(data_yaml='data/prepared/fracatlas_yolo/data.yaml',
         'resume': resume_flag
     }
 
-    batch_candidates = [batch_size, 4, 2]
+    # Requested size first, then only smaller ones, so the last entry is always tried
+    batch_candidates = [batch_size] + [size for size in (4, 2) if size < batch_size]
     train_results = None
 
     for b in batch_candidates:
-        if b > batch_size:
-            continue
         train_args['batch'] = b
         logger.info(f"Attempting training with batch size = {b}...")
         try:

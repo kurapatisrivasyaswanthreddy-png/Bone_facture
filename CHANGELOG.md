@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 - `tests/test_entry_points.py`, which starts every documented CLI script and fails on broken imports.
 
 ### Fixed
+- Training with `--batch 1` hid GPU out-of-memory errors and ended as if it had succeeded, and `--batch 4` tried the same size twice.
 - `--image-level` calibration in `scripts/yolo11/evaluate.py` and `scripts/yolo26/evaluate.py` discarded scores below YOLO's default 0.25 cutoff, so it could not find thresholds such as the published 0.16 and 0.23.
 - `scripts/yolo11/evaluate.py` and `scripts/yolo26/evaluate.py` failed with `No module named 'scripts'` when run as documented in the README.
 - Raised the minimum `ultralytics` version to 8.4.0, the first release that supports YOLO26.

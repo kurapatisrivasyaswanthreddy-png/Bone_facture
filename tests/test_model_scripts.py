@@ -97,5 +97,57 @@ class TestImageLevelCalibration(unittest.TestCase):
                 self.assertEqual((test["fn"], test["fp"]), (0, 0))
 
 
+def out_of_memory_model(attempts, fits_at=None):
+    """Build a fake YOLO class that runs out of memory above batch size fits_at."""
+
+    class FakeTrainer:
+        def __init__(self, weights):
+            pass
+
+        def train(self, **kwargs):
+            attempts.append(kwargs["batch"])
+            if fits_at is None or kwargs["batch"] > fits_at:
+                raise FakeOutOfMemoryError("out of memory")
+            return "trained"
+
+    return FakeTrainer
+
+
+class TestBatchSizeFallback(unittest.TestCase):
+    TRAINERS = (
+        ("full_pipeline", "train_model"),
+        ("scripts.yolo11.train", "train"),
+        ("scripts.yolo26.train", "train"),
+    )
+
+    def run_training(self, module_name, function_name, batch_size, fits_at=None):
+        attempts = []
+        logger = logging.getLogger("test")
+        with import_with_fakes(module_name, out_of_memory_model(attempts, fits_at)) as module:
+            try:
+                result = getattr(module, function_name)(batch_size=batch_size, logger=logger)
+            except FakeOutOfMemoryError:
+                result = "out of memory"
+        return attempts, result
+
+    def test_error_is_raised_when_no_batch_size_fits(self):
+        expected = {8: [8, 4, 2], 4: [4, 2], 3: [3, 2], 2: [2], 1: [1]}
+        for module_name, function_name in self.TRAINERS:
+            for batch_size, attempts in expected.items():
+                with self.subTest(module=module_name, batch_size=batch_size):
+                    self.assertEqual(
+                        self.run_training(module_name, function_name, batch_size),
+                        (attempts, "out of memory"),
+                    )
+
+    def test_falls_back_to_a_batch_size_that_fits(self):
+        for module_name, function_name in self.TRAINERS:
+            with self.subTest(module=module_name):
+                self.assertEqual(
+                    self.run_training(module_name, function_name, 8, fits_at=4),
+                    ([8, 4], "trained"),
+                )
+
+
 if __name__ == "__main__":
     unittest.main()
